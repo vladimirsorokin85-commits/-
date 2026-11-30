@@ -20,6 +20,7 @@
     "render:fiber": "node render.mjs --fiber",
     "render:saber": "node render.mjs --saber",
     "render:vagabund": "node render.mjs --vagabund",
+    "render:drs": "node render.mjs --drs",
     "preview": "node preview.mjs",
     "test": "node --test"
   },

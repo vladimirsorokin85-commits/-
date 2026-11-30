@@ -1,0 +1,23 @@
+.drs {
+  --paper: #e6ebeb;
+  --ink: #1f2d3b;
+  --washed-ink: #475e64;
+  --line: #1f2d3b38;
+  --coral: #315d56;
+  --amber: #a9cdbd;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+}
+.drs .wordmark svg { width: 23px; height: 16px; color: var(--coral); }
+.drs h1 { font-size: clamp(2.55rem, 6vw, 5.35rem); }
+.drs h1 span { margin-top: .078em; color: var(--coral); }
+.drs .action-primary:hover:enabled { background: #344c60; }
+.drs .action-download:hover, .drs .chapter:hover:enabled { background: #d8e2e1; }
+.drs .chapter[aria-current='true'] { background: #cddfd9; }
+.drs .screen { box-shadow: 6px 7px 0 #65928b; }
+.drs video { background: var(--ink); }
+.drs .extras { display: flex; flex-wrap: wrap; column-gap: 18px; }
+@media (max-width: 760px) {
+  .drs h1 { font-size: clamp(2.35rem, 11.2vw, 4.35rem); }
+}
