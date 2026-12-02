@@ -478,7 +478,8 @@ test('DRS preview exposes the photo review, cover, copy and exact video seek ran
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.match(html, /Holosun <span>DRS-TH<\/span>/);
-  assert.match(html, /id="running-time">00:38/);
+  assert.match(html, /id="running-time">00:56/);
+  assert.match(html, /ТЕХНИЧЕСКИЙ ОБЗОР/);
   assert.ok(html.includes(`download="${DRS_FILE}"`));
   for(const [asset,type] of [['cover.jpg','image/jpeg'], ['drs.css','text/css'],
     ['player.mjs','text/javascript'], ['story.mjs','text/javascript']]) {

@@ -6,7 +6,7 @@
 
 ## Видео и контакты
 
-- **Holosun DRS-TH — внешний фотообзор** — [вертикальный MP4](./v_okope_holosun_drs_th.mp4), [исходники и сборка](./drs/README.md), [заголовок и описание](./drs/publish.txt). Плеер `/holosun-drs-th/`.
+- **Holosun DRS-TH — технический обзор** — [вертикальный MP4](./v_okope_holosun_drs_th.mp4), [исходники и сборка](./drs/README.md), [заголовок и описание](./drs/publish.txt). Плеер `/holosun-drs-th/`.
 - **Prabos Vagabund Ankle Field** — [вертикальный MP4](./v_okope_prabos_vagabund_ankle.mp4), [источники и сборка](./vagabund/README.md), [заголовок и описание](./vagabund/publish.txt). Плеер `/prabos-vagabund-ankle/`.
 - **Wiley X Saber Advanced на складе** — [вертикальный MP4](./v_okope_wiley_x_saber_advanced.mp4), [источники и сборка](./saber/README.md), [заголовок и описание](./saber/publish.txt). Плеер `/wiley-x-saber-advanced/`.
 - **Оптоволокно G.657.A2 на складе** — [вертикальный MP4](./v_okope_fiber_g657a2.mp4), [источники и сборка](./fiber/README.md), [заголовок и описание](./fiber/publish.txt). Плеер `/fiber-g657a2/`.

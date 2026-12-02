@@ -1,12 +1,14 @@
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
 import { fileURLToPath } from 'node:url';
-import { DURATION, PACKSHOT, PHOTOS, SHOTS, WIPE } from './story.mjs';
+import { DURATION, MODEL, PACKSHOT, PHOTOS, SHOTS, SPECS, WIPE } from './story.mjs';
 
 export const WIDTH = 540;
 export const HEIGHT = 960;
 const W=WIDTH, H=HEIGHT;
 const PAPER='#e6ebeb', INK='#1f2d3b', NIGHT='#223348', STEEL='#c1d1d4';
 const GREEN='#315d56', MINT='#a9cdbd', FOG='#c9c8cc';
+const AMBER='#edc29b', COPPER='#985235';
+const [brand, modelCode] = MODEL.split(' ');
 const photos=Object.fromEntries(await Promise.all(PHOTOS.map(async key=>[
   key,await loadImage(fileURLToPath(new URL(`./assets/${key}.jpg`,import.meta.url))),
 ])));
@@ -66,82 +68,154 @@ const grain=texture();
 function hero(c,t,cover=false){
   const a=cover ? .66 : ease(t/4.0);
   fill(c,PAPER);plate(c,-60,365,655,491,96,STEEL);lines(c,663,'#66848260',25-20*a);
-  label(c,'HOLOSUN  /  ФОТООБЗОР');
-  text(c,'DRS-TH',39,278,148,INK);
-  note(c,'Внешний вид',341,39,GREEN);
+  label(c,`${brand.toUpperCase()}  /  ТЕХНИЧЕСКИЙ ОБЗОР`);
+  text(c,modelCode,39,278,148,INK);
+  note(c,'Тепловизор, экран и питание',338,32,GREEN);
   panel(c,'open',[29,397-7*a,483,429],{zoom:1+.024*a,tone:MINT});
 }
-function body(c,t){
-  const a=ease(t/5.7);
-  fill(c,NIGHT);lines(c,819,'#abcabd47',-29*a);
-  label(c,'БОКОВОЙ РАКУРС',45,137,MINT);
-  text(c,'Корпус',39,253,121,PAPER);
-  note(c,'Матовая поверхность',314,34,PAPER);
-  panel(c,'side',[28+6*a,372-7*a,470,413],{zoom:1+.056*a,tone:'#58847e'});
-  label(c,'ВЫРАЖЕННЫЕ ГРАНИ',45,838,MINT);
+function modules(c,t){
+  const a=ease(t/4);
+  fill(c,STEEL);label(c,'В ОДНОМ КОРПУСЕ');
+  text(c,'Коллиматор',39,235,92);
+  text(c,'и тепловизор',39,322,90,GREEN);
+  plate(c,-65,401,653,438,95,PAPER);
+  panel(c,'open',[41+5*a,380-8*a,456,436],{zoom:1+.031*a,tone:GREEN});
 }
-function logo(c,t){
-  const a=ease(t/1.6);
-  fill(c,PAPER);label(c,'ДЕТАЛЬ КОРПУСА');
-  text(c,'Логотип',39,251,112,INK);
-  note(c,'Рельефная надпись',316,36,GREEN);
-  plate(c,-61,424,643,360,86,MINT);
-  panel(c,'side',[31,463-6*a,474,257],{crop:[.235,.417,.533,.301],zoom:1+.036*a,tone:GREEN,mat:'#34363b'});
+function infrared(c,t){
+  const a=ease(t/4.7);
+  fill(c,NIGHT);label(c,'ТЕПЛОВИЗИОННЫЙ МОДУЛЬ',45,137,MINT);
+  text(c,'Тепловое',39,225,105,PAPER);text(c,'излучение',39,321,94,AMBER);
+  plate(c,-61,408,661,400,92,'#684e44');lines(c,781,'#edc29b5c',12-18*a);
+  panel(c,'open',[43,387-5*a,455,363],{crop:[.312,.078,.280,.279],zoom:1+.056*a,tone:AMBER,mat:'#2c3033'});
+  note(c,'Не усиление слабого света',829,32,PAPER);
 }
-function mark(c,t){
-  const a=ease(t/1.9);
-  fill(c,INK);label(c,'НАЗВАНИЕ МОДЕЛИ',45,137,MINT);
-  text(c,'Маркировка',39,245,92,PAPER);
-  lines(c,766,'#abcabd57',-12*a);
-  panel(c,'mark',[41,377-7*a,451,360],{zoom:1+.027*a,tone:'#69978a',mat:'#434348'});
+function grid(c,x,y,w,h,columns,rows,tones,phase=0){
+  const unitX=w/columns,unitY=h/rows;
+  const gutter=Math.min(unitX,unitY)*.19;
+  for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
+    // Abstract pixel tiles, deliberately not a sample from the device.
+    const sample=Math.sin((i+.51)*.65+(j+.8)*.84+phase);
+    const tone=tones[sample>.37?2:sample>-.59?1:0];
+    fill(c,tone,x+i*unitX,y+j*unitY,unitX-gutter,unitY-gutter);
+  }
 }
-function closed(c,t){
-  const a=ease(t/4.2);
-  fill(c,STEEL);label(c,'ПЕРЕДНИЙ РАКУРС  /  01');
-  text(c,'Крышки',39,226,116);text(c,'закрыты',40,321,108,GREEN);
-  plate(c,-74,392,673,467,106,PAPER);
-  panel(c,'closed',[62-4*a,363-7*a,420,464],{zoom:1+.029*a,tone:GREEN});
+function specCard(c,y,heading,value,bg,ink,tones,columns,rows,phase){
+  plate(c,33,y,474,195,25,bg);
+  label(c,heading,55,y+43,ink);
+  text(c,value,51,y+136,85,ink,{max:324});
+  grid(c,390,y+79,83,62,columns,rows,tones,phase);
 }
-function open(c,t){
-  const a=ease(t/4.35);
-  fill(c,PAPER);label(c,'ПЕРЕДНИЙ РАКУРС  /  02');
-  text(c,'Крышки',39,226,116);text(c,'открыты',40,321,108,GREEN);
-  plate(c,-55,406,649,439,97,MINT);
-  panel(c,'open',[22+5*a,379-8*a,486,443],{zoom:1+.026*a,tone:GREEN});
+function pixels(c,t){
+  const a=ease(t/3.56);
+  fill(c,PAPER);label(c,'МАТРИЦА И ЭКРАН  /  ДАННЫЕ HOLOSUN');
+  text(c,'Два разрешения',39,240,78);
+  specCard(c,322-7*a,'ТЕПЛОВАЯ МАТРИЦА',SPECS.sensor,NIGHT,PAPER,['#625854','#ab6e50',AMBER],6,5,a*.45);
+  specCard(c,554+6*a,'OLED-ЭКРАН',SPECS.display,GREEN,PAPER,['#234840','#66948a',MINT],12,9,.7+a*.45);
+  note(c,'Матрица снимает, экран показывает',833,29);
 }
-function glass(c,t){
-  const a=ease(t/3.55);
-  fill(c,NIGHT);label(c,'КРУПНЫЙ ПЛАН',45,137,MINT);
-  text(c,'Стекло',39,251,128,PAPER);
-  note(c,'Цветные блики',314,40,MINT);
-  plate(c,-50,384,666,456,96,'#496962');
-  panel(c,'open',[33,399-9*a,471,411],{crop:[.213,.337,.355,.363],zoom:1+.049*a,tone:MINT,mat:'#262c2e'});
+function sensor(c,t){
+  const a=ease(t/3.6);
+  fill(c,PAPER);label(c,'01  /  ТЕПЛОВАЯ МАТРИЦА');
+  text(c,SPECS.sensor,39,268,120,COPPER);
+  note(c,'Пиксели исходного изображения',335,33);
+  plate(c,-60,405,655,406,94,'#e1c5b0');lines(c,764,'#a47a6155',a*-14);
+  panel(c,'open',[43,393-8*a,453,378],{crop:[.315,.095,.251,.250],zoom:1+.045*a,tone:COPPER,mat:'#30363a'});
+  label(c,'НА ФОТО — ОБЪЕКТИВ',45,834,INK);
 }
-function reflections(c,t){
-  const a=ease(t/3.52);
-  fill(c,PAPER);label(c,'КРУПНЫЙ ПЛАН');
-  text(c,'Отражения',39,246,101);
-  note(c,'На поверхности стекла',313,36,GREEN);
-  lines(c,772,'#6f978d85',-17*a);
-  panel(c,'open',[48,390-7*a,444,413],{crop:[.321,.081,.252,.271],zoom:1+.052*a,tone:STEEL,mat:'#383d40'});
+function display(c,t){
+  const a=ease(t/3.9);
+  fill(c,NIGHT);label(c,'02  /  OLED-ЭКРАН',45,137,MINT);
+  text(c,SPECS.display,39,266,113,PAPER);
+  note(c,'Пиксели дисплея',336,38,MINT);
+  plate(c,31,400,478,338,40,'#435f65');
+  plate(c,43,412,454,314,31,'#171f2e');
+  grid(c,70,434,407,274,19,13,['#324955','#648e83','#bad2c2'],a*.69);
+  label(c,'УСЛОВНАЯ СХЕМА ПИКСЕЛЕЙ',45,829,MINT);
 }
-function overview(c,t){
-  const a=ease(t/2.48);
-  fill(c,STEEL);label(c,'ФОТОГРАФИИ ПРИБОРА');
-  text(c,'Два ракурса',39,246,82);
-  panel(c,'closed',[32,349-6*a,226,279],{tone:GREEN,corner:16});
-  panel(c,'open',[239,478-9*a,263,260],{tone:GREEN,corner:16});
-  note(c,'Кейс на фото не показан',833,31);
+function refresh(c,t){
+  const a=ease(t/4.32);
+  fill(c,MINT); label(c,'ТЕПЛОВОЕ ИЗОБРАЖЕНИЕ');
+  text(c,`до ${SPECS.thermalFps}`,39,293,160,INK);
+  note(c,'Кадров в секунду',360,42,GREEN);
+  const colors=['#638b82','#527a73','#3b615b','#24394a'];
+  for(let i=0;i<4;i++){
+    const x=40+i*(55+5*a),y=466+i*(34-2*a);
+    plate(c,x,y,272,174,29,colors[i]);
+    if(i===3)grid(c,x+31,y+32,209,113,13,7,['#334c58','#63837d','#a6cdb6'],a*.81);
+  }
+  label(c,'ЧАСТОТА ОБНОВЛЕНИЯ  /  ДАННЫЕ HOLOSUN',45,838,INK);
+}
+function record(c,t){
+  const a=ease(t/2.18);
+  fill(c,INK);label(c,'ВСТРОЕННАЯ ФУНКЦИЯ',45,138,MINT);
+  text(c,'Видеозапись',38,246,106,PAPER);
+  note(c,'Сохранение видео в приборе',325,34,PAPER);
+  lines(c,769,'#9abbad70',-18*a);
+  panel(c,'open',[35,388-8*a,469,404],{zoom:1+.028*a,tone:MINT,corner:27});
+}
+function cells(c,t){
+  const a=ease(t/2.14);
+  fill(c,PAPER);label(c,'ПИТАНИЕ');
+  text(c,SPECS.cells,37,279,129,GREEN);
+  plate(c,-50,399,653,447,92,STEEL);
+  for(const [i,x] of [94,286].entries()){
+    const y=466+8*(i?1-a:a);
+    plate(c,x+8,y+10,143,267,25,'#92a6a2');
+    plate(c,x+40,y-17,63,55,9,INK);
+    plate(c,x,y,143,267,25,i?GREEN:INK);
+    fill(c,i?'#a9cdbd':'#819e9a',x+25,y+61,93,7);
+    fill(c,i?'#a9cdbd':'#819e9a',x+25,y+78,93,7);
+  }
+  note(c,'Два аккумулятора',827,35);
+}
+function runtimeRow(c,y,heading,hours,colors,reveal){
+  const [bg,ink,track,bar]=colors;
+  plate(c,34,y,472,198,26,bg);
+  label(c,heading,54,y+44,ink);
+  text(c,`до ${hours} ч`,51,y+136,95,ink);
+  fill(c,track,54,y+163,424,6);
+  fill(c,bar,54,y+163,424*hours/SPECS.observationHours*reveal,6);
+}
+function runtime(c,t){
+  const a=ease((t+.35)/.92);
+  fill(c,PAPER);label(c,'ПО ДАННЫМ HOLOSUN');
+  text(c,'Автономность',37,244,99,INK);
+  runtimeRow(c,319,'РЕЖИМ НАБЛЮДЕНИЯ',SPECS.observationHours,[NIGHT,PAPER,'#49636e',MINT],a);
+  runtimeRow(c,550,'ПОЛНЫЙ НАБОР ФУНКЦИЙ',SPECS.fullFunctionHours,[STEEL,GREEN,'#a0bab8',GREEN],a);
+  note(c,'Время зависит от режима работы',829,30);
+}
+function shell(c,t){
+  const a=ease(t/3.64);
+  fill(c,NIGHT);label(c,'МАТЕРИАЛ КОРПУСА',45,137,MINT);
+  text(c,SPECS.alloy,39,268,129,PAPER);
+  note(c,'Анодированный алюминий',335,34,MINT);
+  panel(c,'side',[33,393-8*a,476,397],{crop:[.014,.004,.972,.707],zoom:1+.043*a,tone:'#58847e'});
+}
+function finishView(c,t){
+  const a=ease(t/3.0);
+  fill(c,STEEL);label(c,'ДЕТАЛЬ КОРПУСА');
+  text(c,'Матовая',39,224,111);text(c,'поверхность',40,320,87,GREEN);
+  plate(c,-61,426,648,377,96,PAPER);
+  panel(c,'side',[35,435-7*a,469,252],{crop:[.235,.417,.533,.288],zoom:1+.031*a,tone:GREEN,mat:'#34363b'});
+  panel(c,'mark',[335,640-4*a,156,124],{tone:GREEN,mat:'#434348',corner:13});
+}
+function seal(c,t){
+  const a=ease(t/4.61);
+  fill(c,PAPER);label(c,'ЗАЯВЛЕННЫЙ КЛАСС ЗАЩИТЫ');
+  text(c,SPECS.ingress,39,286,159,GREEN);
+  note(c,'От пыли и воды',358,42);
+  plate(c,-69,439,659,412,96,STEEL);
+  panel(c,'closed',[62-5*a,414-8*a,424,411],{zoom:1+.032*a,tone:GREEN});
 }
 function packshot(c,t){
-  const a=ease(t/4.0);
+  const a=ease(t/4.2);
   fill(c,INK);plate(c,-65,393,667,455,103,'#37534f');lines(c,758,'#9dc0b480',8-11*a);
-  label(c,PACKSHOT.title.split(' ')[0].toUpperCase(),45,137,MINT);
-  text(c,'DRS-TH',38,274,149,PAPER);
+  label(c,brand.toUpperCase(),45,137,MINT);
+  text(c,modelCode,38,274,149,PAPER);
   label(c,PACKSHOT.caption,46,337,MINT);
   panel(c,'closed',[66-5*a,377-6*a,408+7*a,449],{zoom:1+.027*a,tone:MINT});
 }
-const scenes={hero,body,logo,mark,closed,open,glass,reflections,overview,packshot};
+const scenes={hero,modules,infrared,pixels,sensor,display,refresh,record,cells,runtime,shell,finish:finishView,seal,packshot};
 const paint=(c,{kind,start},time)=>scenes[kind](c,Math.max(0,time-start));
 function transition(c,t,draw){
   if(t<=0)return;

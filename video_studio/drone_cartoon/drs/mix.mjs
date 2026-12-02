@@ -7,9 +7,9 @@ const cues = SHOTS.slice(1).map(({start,kind})=>kind==='packshot'
   : isChapter.has(start) ? [start,'swipe_paper',.25] : [start,'cut_tick',.16]);
 const riseAt = (PACKSHOT.start-.08).toFixed(3);
 const music = { ...STORM_RIDERS, bedFilter: `${STORM_RIDERS.bedFilter},` +
-  `volume='if(isnan(t),1,1+.32*clip((t-${riseAt})/.38,0,1))':eval=frame` };
+  `volume='if(isnan(t),1,1+2.45*clip((t-${riseAt})/.38,0,1))':eval=frame` };
 
 export function buildMaster(ffmpeg, outputDir) {
   return mix(ffmpeg, outputDir, { chapters: CHAPTERS, duration: DURATION, cues, slug: SLUG,
-    music, signalAt: null, peakTarget: -3.05 });
+    music, signalAt: null, peakTarget: -3.6 });
 }
