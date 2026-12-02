@@ -32,7 +32,11 @@ export const CHAPTERS = [
     narration: `Теперь корпус. Это анодированный алюминиевый сплав, на фото хорошо видна его матовая поверхность. Заявленная защита от пыли и воды — ${SPECS.ingress}.`,
     voice: voice('04-shell', 1.115, .32) },
 ];
-export const PACKSHOT = Object.freeze({ start: beat(149), title: MODEL, caption: 'ТЕХНИЧЕСКИЙ ОБЗОР' });
+export const PACKSHOT = Object.freeze({
+  start: beat(149),
+  title: MODEL,
+  lines: Object.freeze(['Не будь мишенью.', 'Будь «В окопе»']),
+});
 export const SHOTS = [
   { start: 0, kind: 'hero' },
   { start: beat(11), kind: 'modules' },

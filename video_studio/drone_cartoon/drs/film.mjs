@@ -209,11 +209,11 @@ function seal(c,t){
 }
 function packshot(c,t){
   const a=ease(t/4.2);
-  fill(c,INK);plate(c,-65,393,667,455,103,'#37534f');lines(c,758,'#9dc0b480',8-11*a);
-  label(c,brand.toUpperCase(),45,137,MINT);
-  text(c,modelCode,38,274,149,PAPER);
-  label(c,PACKSHOT.caption,46,337,MINT);
-  panel(c,'closed',[66-5*a,377-6*a,408+7*a,449],{zoom:1+.027*a,tone:MINT});
+  fill(c,INK);plate(c,-65,409,667,445,103,'#37534f');lines(c,768,'#9dc0b480',8-11*a);
+  label(c,PACKSHOT.title.toUpperCase(),45,137,MINT);
+  text(c,PACKSHOT.lines[0],42,226,61,PAPER);
+  text(c,PACKSHOT.lines[1],40,313,78,MINT);
+  panel(c,'open',[38-3*a,392-8*a,464+6*a,432+12*a],{zoom:1+.016*a,tone:MINT});
 }
 const scenes={hero,modules,infrared,pixels,sensor,display,refresh,record,cells,runtime,shell,finish:finishView,seal,packshot};
 const paint=(c,{kind,start},time)=>scenes[kind](c,Math.max(0,time-start));

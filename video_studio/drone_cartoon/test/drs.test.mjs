@@ -38,7 +38,7 @@ test('DRS separates sensor and display resolution, refresh rate and the two runt
   }
 });
 
-test('DRS preserves the owner recording, fits all four takes and holds a separate end frame',()=>{
+test('DRS preserves the owner recording and leaves time to read the slogan on the packshot',()=>{
   assert.equal(FPS,30);
   assert.equal(DURATION,56);
   assert.equal(DURATION*FPS,FRAME_COUNT);
@@ -61,6 +61,7 @@ test('DRS preserves the owner recording, fits all four takes and holds a separat
   }
   assert.deepEqual(SHOTS.at(-1),{ start:PACKSHOT.start,kind:'packshot' });
   assert.equal(PACKSHOT.title,MODEL);
+  assert.equal(PACKSHOT.lines.join(' '),'Не будь мишенью. Будь «В окопе»');
   assert.ok(DURATION-PACKSHOT.start-WIPE>4.2);
 });
 
