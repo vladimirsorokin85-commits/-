@@ -1,0 +1,21 @@
+.net {
+  --paper: #eeeee4;
+  --ink: #192427;
+  --washed-ink: #43504b;
+  --line: #28363c3b;
+  --coral: #414d29;
+  --amber: #dce78a;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+}
+.net .wordmark svg { width: 24px; height: 17px; color: var(--coral); }
+.net .intro { container-type: inline-size; }
+.net h1 { font-size: clamp(1.55rem, 10.1cqi, 4.55rem); }
+.net h1 span { margin-top: .05em; font-size: 1.33em; color: var(--coral); }
+.net .action-primary:hover:enabled { background: #35463b; }
+.net .action-download:hover, .net .chapter:hover:enabled { background: #dce4d3; }
+.net .chapter[aria-current='true'] { background: #dbe6b1; }
+.net .screen { box-shadow: 6px 7px 0 #7a8558; }
+.net video { background: var(--ink); }
+.net .extras { display: flex; flex-wrap: wrap; column-gap: 18px; }
