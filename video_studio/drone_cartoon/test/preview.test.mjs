@@ -6,6 +6,7 @@ import { makeServer, parseRange } from '../preview.mjs';
 import { FILE as SABER_FILE, SLUG as SABER_SLUG, TITLE as SABER_TITLE } from '../saber/story.mjs';
 import { FILE as VAGABUND_FILE, SLUG as VAGABUND_SLUG, TITLE as VAGABUND_TITLE } from '../vagabund/story.mjs';
 import { FILE as DRS_FILE, SLUG as DRS_SLUG, TITLE as DRS_TITLE } from '../drs/story.mjs';
+import { FILE as NET_FILE, SLUG as NET_SLUG, TITLE as NET_TITLE } from '../net/story.mjs';
 import { FILE as FIBER_FILE, SLUG as FIBER_SLUG, TITLE as FIBER_TITLE } from '../fiber/story.mjs';
 import { FILE as INCUBATOR_FILE, SLUG as INCUBATOR_SLUG, TITLE as INCUBATOR_TITLE } from '../incubator/story.mjs';
 import { FILE as RUNCAM_FILE, SLUG as RUNCAM_SLUG, TITLE as RUNCAM_TITLE } from '../runcam/story.mjs';
@@ -498,5 +499,43 @@ test('DRS preview exposes the photo review, cover, copy and exact video seek ran
     const expected = Buffer.alloc(32);
     assert.equal((await master.read(expected,0,32,4096)).bytesRead,32);
     assert.deepEqual(Buffer.from(await range.arrayBuffer()),expected);
+  } finally { await master.close(); }
+});
+
+test('Mesh preview serves the cover, publish copy and exact ranges from the delivered MP4', async (t) => {
+  const server = makeServer();
+  t.after(() => new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve())));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const url = `http://127.0.0.1:${server.address().port}/${NET_SLUG}`;
+  const headers = { Host: '8000-example.e2b.app' };
+  const redirect = await fetch(url, { headers, redirect: 'manual' });
+  assert.equal(redirect.status, 308);
+  assert.equal(redirect.headers.get('location'), `/${NET_SLUG}/`);
+  const page = await fetch(`${url}/`, { headers });
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /Противодронная <span>сетка<\/span>/);
+  assert.match(html, /id="running-time">00:50/);
+  assert.match(html, /<source src="\.\/film\.mp4"/);
+  assert.ok(html.includes(`download="${NET_FILE}"`));
+  for (const [asset, type] of [['cover.jpg', 'image/jpeg'], ['net.css', 'text/css'],
+    ['player.mjs', 'text/javascript'], ['story.mjs', 'text/javascript']]) {
+    const head = await fetch(`${url}/${asset}`, { method: 'HEAD', headers });
+    assert.equal(head.status, 200);
+    assert.ok(head.headers.get('content-type').startsWith(type));
+  }
+  const copy = await fetch(`${url}/publish.txt`, { headers });
+  assert.equal(copy.headers.get('content-type'), 'text/plain; charset=utf-8');
+  assert.ok((await copy.text()).startsWith(`Заголовок\n${NET_TITLE}\n\nОписание\n`));
+  const master = await open(new URL(`../${NET_FILE}`, import.meta.url), 'r');
+  try {
+    const size = (await master.stat()).size;
+    const range = await fetch(`${url}/film.mp4`, { headers: { ...headers, Range: 'bytes=4096-4127' } });
+    assert.equal(range.status, 206);
+    assert.equal(range.headers.get('content-range'), `bytes 4096-4127/${size}`);
+    const expected = Buffer.alloc(32);
+    assert.equal((await master.read(expected, 0, 32, 4096)).bytesRead, 32);
+    assert.deepEqual(Buffer.from(await range.arrayBuffer()), expected);
   } finally { await master.close(); }
 });

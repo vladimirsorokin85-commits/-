@@ -17,6 +17,7 @@ import { FILE as FIBER_FILE, SLUG as FIBER_SLUG } from './fiber/story.mjs';
 import { FILE as SABER_FILE, SLUG as SABER_SLUG } from './saber/story.mjs';
 import { FILE as VAGABUND_FILE, SLUG as VAGABUND_SLUG } from './vagabund/story.mjs';
 import { FILE as DRS_FILE, SLUG as DRS_SLUG } from './drs/story.mjs';
+import { FILE as NET_FILE, SLUG as NET_SLUG } from './net/story.mjs';
 
 const HTML = 'text/html; charset=utf-8';
 const JS = 'text/javascript; charset=utf-8';
@@ -50,6 +51,7 @@ const editions = new Map([
   [`/${SABER_SLUG}`, { page: 'saber', file: SABER_FILE, slug: SABER_SLUG, fallbackCover: 'saber/assets/cover.jpg' }],
   [`/${VAGABUND_SLUG}`, { page: 'vagabund', file: VAGABUND_FILE, slug: VAGABUND_SLUG, fallbackCover: 'vagabund/assets/cover.jpg' }],
   [`/${DRS_SLUG}`, { page: 'drs', file: DRS_FILE, slug: DRS_SLUG, fallbackCover: 'drs/assets/cover.jpg' }],
+  [`/${NET_SLUG}`, { page: 'net', file: NET_FILE, slug: NET_SLUG, fallbackCover: 'net/assets/cover.jpg' }],
 ]);
 for (const [route, { page, file, slug, fallbackCover }] of editions) {
   routes.set(`${route}/`, [`web/${page}.html`, HTML]);
@@ -75,6 +77,8 @@ routes.set(`/${VAGABUND_SLUG}/vagabund.css`, ['web/vagabund.css', 'text/css; cha
 routes.set(`/${VAGABUND_SLUG}/publish.txt`, ['vagabund/publish.txt', 'text/plain; charset=utf-8']);
 routes.set(`/${DRS_SLUG}/drs.css`, ['web/drs.css', 'text/css; charset=utf-8']);
 routes.set(`/${DRS_SLUG}/publish.txt`, ['drs/publish.txt', 'text/plain; charset=utf-8']);
+routes.set(`/${NET_SLUG}/net.css`, ['web/net.css', 'text/css; charset=utf-8']);
+routes.set(`/${NET_SLUG}/publish.txt`, ['net/publish.txt', 'text/plain; charset=utf-8']);
 
 export function parseRange(value, size) {
   const match = /^bytes=(\d*)-(\d*)$/.exec(value);

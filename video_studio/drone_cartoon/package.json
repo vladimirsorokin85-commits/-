@@ -21,6 +21,7 @@
     "render:saber": "node render.mjs --saber",
     "render:vagabund": "node render.mjs --vagabund",
     "render:drs": "node render.mjs --drs",
+    "render:net": "node render.mjs --net",
     "preview": "node preview.mjs",
     "test": "node --test"
   },

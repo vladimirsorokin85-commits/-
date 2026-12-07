@@ -6,6 +6,7 @@
 
 ## Видео и контакты
 
+- **Противодронная сетка — фотообзор полотна** — [вертикальный MP4](./v_okope_protivodronnaya_setka.mp4), [кадры и сборка](./net/README.md), [заголовок и описание](./net/publish.txt). Плеер `/anti-drone-net/`.
 - **Holosun DRS-TH — технический обзор** — [вертикальный MP4](./v_okope_holosun_drs_th.mp4), [исходники и сборка](./drs/README.md), [заголовок и описание](./drs/publish.txt). Плеер `/holosun-drs-th/`.
 - **Prabos Vagabund Ankle Field** — [вертикальный MP4](./v_okope_prabos_vagabund_ankle.mp4), [источники и сборка](./vagabund/README.md), [заголовок и описание](./vagabund/publish.txt). Плеер `/prabos-vagabund-ankle/`.
 - **Wiley X Saber Advanced на складе** — [вертикальный MP4](./v_okope_wiley_x_saber_advanced.mp4), [источники и сборка](./saber/README.md), [заголовок и описание](./saber/publish.txt). Плеер `/wiley-x-saber-advanced/`.
