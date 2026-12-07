@@ -1,0 +1,32 @@
+режим: inspect · ссылок: 2
+   API: {"method":"GET","href":"https://downloader.disk.yandex.ru/disk/bfd840744ee22650de6404249527ce61d35c421e04c4466b9dd7cf7b56e8e2ac/6b16cf5b/Oq6mJyR8FFXhyH1cQ-CFqEy
+  ссылка 1 : 200 2128815 video/mp4
+   API: {"method":"GET","href":"https://downloader.disk.yandex.ru/disk/81ec82bc20b8772930bbe587bf6434b00933316f964974289562d0b54fedcb30/6b16cf5f/Oq6mJyR8FFXhyH1cQ-CFqHd
+  ссылка 2 : 200 1200287 video/mp4
+скачано файлов: 2
+--- v1.mp4 (2.1 МБ)
+    codec_name=h264
+    codec_type=video
+    width=720
+    height=1280
+    r_frame_rate=30000/1001
+    codec_name=aac
+    codec_type=audio
+    r_frame_rate=0/0
+    duration=16.984323
+    size=2128815
+    bit_rate=1002719
+    исходник сохранён в ветку: raw1.mp4
+--- v2.mp4 (1.2 МБ)
+    codec_name=h264
+    codec_type=video
+    width=720
+    height=1280
+    r_frame_rate=30000/1001
+    codec_name=aac
+    codec_type=audio
+    r_frame_rate=0/0
+    duration=10.714323
+    size=1200287
+    bit_rate=896211
+    исходник сохранён в ветку: raw2.mp4
