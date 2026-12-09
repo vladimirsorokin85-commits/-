@@ -271,7 +271,7 @@ def build():
     ws4.column_dimensions["A"].width = 32
     ws4.column_dimensions["B"].width = 100
 
-    wb.save("Склад_В_Окопе.xlsx")
+    wb.save("Sklad_V_Okope_svodka.xlsx")
     return grand_qty
 
 

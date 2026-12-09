@@ -47,7 +47,7 @@ def layout(blocks, per_band=BLOCKS_PER_BAND):
     return placed, row
 
 
-def build_xlsx(path="Склад_В_Окопе_бланк.xlsx"):
+def build_xlsx(path="Sklad_V_Okope.xlsx"):
     wb = openpyxl.Workbook()
 
     for idx, (label, blocks) in enumerate(SHEETS):
