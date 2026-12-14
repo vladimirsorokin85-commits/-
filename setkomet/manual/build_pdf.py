@@ -15,11 +15,15 @@ from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (BaseDocTemplate, Frame, PageTemplate, Paragraph,
                                Spacer, Table, TableStyle, Image, KeepTogether,
-                               NextPageTemplate, PageBreak, Flowable)
+                               NextPageTemplate, PageBreak, Flowable,
+                               CondPageBreak)
 from reportlab.graphics.shapes import Drawing, Rect, Circle, Line, String, Polygon
 from reportlab.graphics import renderPDF
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+import sys
+sys.path.insert(0, HERE)
+import figures as F2
 F = os.path.join(HERE, "fonts")
 IMG = os.path.join(HERE, "img")
 OUT = os.path.join(HERE, "rukovodstvo-setkomet-fpv.pdf")
@@ -454,6 +458,63 @@ class Doc(BaseDocTemplate):
 
 
 # ---------------------------------------------------------------- content
+def figbox(drawing, num, caption):
+    """Рисунок со сквозной нумерацией и подписью."""
+    return [Spacer(1, 4), drawing, Spacer(1, 1.6 * mm),
+            P('<font name="MT-B" color="#D4541F">Рис. %s.</font>&nbsp;&nbsp;%s' % (num, caption),
+              st_cap)]
+
+
+def photo(path, width_mm, num, caption, align="CENTER"):
+    """Фотография по центру с подписью «Рис. N»."""
+    from PIL import Image as PILImage
+    iw, ih = PILImage.open(path).size
+    w = width_mm * mm
+    img = Image(path, width=w, height=w * ih / iw)
+    t = Table([[img]], colWidths=[CW])
+    t.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), align),
+                           ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                           ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                           ("TOPPADDING", (0, 0), (-1, -1), 0),
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+    return [Spacer(1, 5), t, Spacer(1, 1.8 * mm),
+            P('<font name="MT-B" color="#D4541F">Рис. %s.</font>&nbsp;&nbsp;%s' % (num, caption),
+              st_cap)]
+
+
+def photo_pair(items, width_mm, num, caption, gap=6):
+    """Две фотографии рядом по центру одной подписью."""
+    from PIL import Image as PILImage
+    cells, widths = [], []
+    for path, wmm in items:
+        iw, ih = PILImage.open(path).size
+        w = wmm * mm
+        cells.append(Image(path, width=w, height=w * ih / iw))
+        widths.append(wmm * mm)
+    n = len(items)
+    total = sum(widths) + gap * mm * (n - 1)
+    lead = (CW - total) / 2.0
+    row, cols = [], [lead]
+    for i, c in enumerate(cells):
+        row.append(c)
+        if i > 0:
+            cols[-1] += 0
+        cols.append(widths[i])
+        if i < n - 1:
+            row.append("")
+            cols.append(gap * mm)
+    t = Table([row], colWidths=cols)
+    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                           ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                           ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                           ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                           ("TOPPADDING", (0, 0), (-1, -1), 0),
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+    return [Spacer(1, 5), t, Spacer(1, 1.8 * mm),
+            P('<font name="MT-B" color="#D4541F">Рис. %s.</font>&nbsp;&nbsp;%s' % (num, caption),
+              st_cap)]
+
+
 def figure(path, caption, width_mm=170, ratio=None):
     from PIL import Image as PILImage
     iw, ih = PILImage.open(path).size
@@ -464,6 +525,7 @@ def figure(path, caption, width_mm=170, ratio=None):
 
 
 def build():
+    IMG = os.path.join(HERE, "img")
     story = []
     story.append(NextPageTemplate("Body"))
     story.append(PageBreak())
@@ -476,10 +538,10 @@ def build():
         ("0", "Перед началом: комплект и безопасность", "2"),
         ("1", "Подключение платы инициации", "3"),
         ("2", "Настройка вывода в Betaflight", "4"),
-        ("3", "Проверка настройки и подключения", "6"),
-        ("4", "Индикация и порядок установки патрона", "7"),
-        ("5", "Сборка и установка снаряда", "8"),
-        ("6", "Характеристики, комплект поставки, особенности", "10"),
+        ("3", "Проверка настройки и подключения", "7"),
+        ("4", "Индикация и порядок установки патрона", "8"),
+        ("5", "Сборка и установка снаряда", "9"),
+        ("6", "Характеристики, комплект поставки, особенности", "11"),
         ("7", "Памятка перед вылетом и контакты", "12"),
     ]
     rows = []
@@ -535,9 +597,10 @@ def build():
                          "патрона. Снаряд устанавливается на пусковое устройство последним — "
                          "после того, как электроника проверена. Не направляйте пусковое устройство "
                          "на людей и на себя.", "danger"))
-    story.append(PageBreak())
+    story.append(Spacer(1, 11 * mm))
 
     # ---------------- Перед началом
+    story.append(CondPageBreak(78 * mm))
     story.append(SectionHead("0", "Перед началом", "Комплект, инструменты, правила безопасности"))
     story.append(Spacer(1, 3 * mm))
     story.append(P("Проверьте комплект поставки и подготовьте рабочие места. Для монтажа "
@@ -569,9 +632,10 @@ def build():
         "дронами.",
     ]):
         story.append(b)
-    story.append(PageBreak())
+    story.append(Spacer(1, 11 * mm))
 
     # ---------------- 1
+    story.append(CondPageBreak(78 * mm))
     story.append(SectionHead("1", "Подключение платы инициации",
                              "Три провода: питание, минус, управляющий сигнал"))
     story.append(Spacer(1, 3 * mm))
@@ -587,21 +651,24 @@ def build():
         widths=[26 * mm, CW - 26 * mm - 62 * mm, 62 * mm]))
 
     story.append(Spacer(1, 6 * mm))
-    story.append(dgm_wires())
-    story.append(Spacer(1, 1.5 * mm))
-    story.append(P("Схема подключения платы инициации к борту дрона", st_cap))
+    story += photo(os.path.join(IMG, "board.jpg"), 52, 1,
+                   "Плата инициации: сверху — красный (+5 В), чёрный (−) и жёлтый (сигнал) провода, "
+                   "снизу — выводы на пиропатрон. Зелёный светодиод горит при поданном питании")
 
-    story.append(Spacer(1, 6 * mm))
+    story.append(Spacer(1, 5 * mm))
+    story.append(Spacer(1, 5 * mm))
     story.append(callout("Питание подавайте от того же источника, от которого питается полётный "
                          "контроллер, — так минус и «земля» сигнала будут общими. Если питание "
                          "берёте с отдельного BEC, соедините его минус с GND полётного контроллера.", "note"))
     story.append(Spacer(1, 4 * mm))
     story.append(P("Путь сигнала", st_h2))
     story.append(Spacer(1, 1.5 * mm))
-    story.append(dgm_chain())
-    story.append(PageBreak())
+    story += figbox(F2.fig_signal_path(CW), 2,
+                    "Путь сигнала: от тумблера на пульте до срабатывания пиропатрона")
+    story.append(Spacer(1, 11 * mm))
 
     # ---------------- 2
+    story.append(CondPageBreak(78 * mm))
     story.append(SectionHead("2", "Настройка вывода в Betaflight",
                              "Пример для полётного контроллера GEPRC F405-HD V2 HD"))
     story.append(Spacer(1, 3 * mm))
@@ -627,6 +694,13 @@ def build():
                    "не задевает винты и пропеллеры.", st_body))
     story.append(Spacer(1, 3 * mm))
 
+    story += photo(os.path.join(IMG, "fc-tx5.jpg"), 92, 3,
+                   "Свободный вывод TX5 на полётном контроллере GEPRC F405-HD V2 HD — "
+                   "к нему припаивается жёлтый (сигнальный) провод")
+    story += photo(os.path.join(IMG, "wiring.jpg"), 92, 4,
+                   "Плата инициации, подключённая к полётному контроллеру: сигнальный провод "
+                   "заведён на TX5, питание — от +5 В и GND борта")
+    story.append(Spacer(1, 4 * mm))
     story.append(StepBar("2.3", "Подключитесь к Betaflight"))
     story.append(Spacer(1, 1 * mm))
     story.append(P("Подключите полётный контроллер к Betaflight Configurator. Откройте вкладку "
@@ -651,10 +725,13 @@ def build():
     story.append(Spacer(1, 1.5 * mm))
     story.append(code_block(["resource PINIO 1 C12", "save"]))
     story.append(Spacer(1, 1.5 * mm))
+    story += photo(os.path.join(IMG, "pin-c12.jpg"), 66, 5,
+                   "Пин C12 в распиновке STM32F405 — это UART5_TX; в CLI он назначается "
+                   "как выход PINIO 1")
     story.append(P("Номер пина для вашей платы ищите в документации на полётный контроллер "
                    "(раздел «resource mapping») или командой <font name='MONO'>resource</font> "
                    "в CLI: она показывает текущее соответствие выводов и ресурсов.", st_small))
-    story.append(PageBreak())
+    story.append(Spacer(1, 11 * mm))
 
     # 2.6 page
     story.append(Spacer(1, 2 * mm))
@@ -682,28 +759,9 @@ def build():
                    "срабатывать выстрел.", st_body))
     story.append(Spacer(1, 3 * mm))
 
-    # mini mock of Betaflight modes table
-    d = Drawing(CW, 30 * mm)
-    d.add(Rect(0, 0, CW, 30 * mm, fillColor=WHITE, strokeColor=LINE, strokeWidth=0.8))
-    d.add(Rect(0, 25 * mm, CW, 5 * mm, fillColor=INK, strokeColor=None))
-    d.add(String(3 * mm, 26.6 * mm, "Режим", fontName="MT-B", fontSize=6.6, fillColor=WHITE))
-    d.add(String(52 * mm, 26.6 * mm, "AUX-канал", fontName="MT-B", fontSize=6.6, fillColor=WHITE))
-    d.add(String(88 * mm, 26.6 * mm, "Диапазон", fontName="MT-B", fontSize=6.6, fillColor=WHITE))
-    d.add(String(120 * mm, 26.6 * mm, "Индикатор", fontName="MT-B", fontSize=6.6, fillColor=WHITE))
-    d.add(Rect(0, 24.6 * mm, CW, 0.4 * mm, fillColor=ACC, strokeColor=None))
-    d.add(String(3 * mm, 20.4 * mm, "USER1", fontName="MONO-B", fontSize=7, fillColor=INK))
-    d.add(Rect(52 * mm, 19.6 * mm, 26 * mm, 4 * mm, fillColor=PANEL, strokeColor=LINE, strokeWidth=0.5))
-    d.add(String(54 * mm, 20.8 * mm, "AUX 4", fontName="MONO", fontSize=6.6, fillColor=BODY))
-    d.add(Rect(88 * mm, 19.6 * mm, 26 * mm, 4 * mm, fillColor=PANEL, strokeColor=LINE, strokeWidth=0.5))
-    d.add(String(90 * mm, 20.8 * mm, "1300–2100", fontName="MONO", fontSize=6.6, fillColor=BODY))
-    d.add(Rect(120 * mm, 19.6 * mm, 22 * mm, 4 * mm, fillColor=ACC, strokeColor=None))
-    d.add(String(131 * mm, 20.6 * mm, "ARM", fontName="MT-B", fontSize=6, fillColor=WHITE,
-                 textAnchor="middle"))
-    d.add(String(3 * mm, 14 * mm, "USER2", fontName="MONO", fontSize=7, fillColor=GRAY))
-    d.add(String(3 * mm, 8 * mm, "USER3", fontName="MONO", fontSize=7, fillColor=GRAY))
-    story.append(d)
-    story.append(Spacer(1, 1.2 * mm))
-    story.append(P("Пример заполнения строки USER1 во вкладке «Режимы» (значения условные)", st_cap))
+    story += photo(os.path.join(IMG, "bf-modes.jpg"), 132, 6,
+                   "Вкладка «Режимы»: USER1 привязан к AUX 2, диапазон 1800–2100 — "
+                   "это и есть канал выстрела")
     story.append(Spacer(1, 5 * mm))
     story.append(callout("Проверьте логику до подключения патрона: при включении USER1 "
                          "на плате инициации должен загораться <b>красный</b> светодиод, "
@@ -729,9 +787,10 @@ def build():
     story.append(P("Строки, начинающиеся с <font name='MONO'>#</font>, — комментарии для себя: "
                    "в CLI их вводить не нужно. После каждой группы команд выполняется "
                    "<font name='MONO'>save</font>, иначе настройки пропадут при отключении питания.", st_small))
-    story.append(PageBreak())
+    story.append(Spacer(1, 11 * mm))
 
     # ---------------- 3
+    story.append(CondPageBreak(78 * mm))
     story.append(SectionHead("3", "Проверка настройки и подключения",
                              "Выполняется без заряда и без патрона"))
     story.append(Spacer(1, 3 * mm))
@@ -739,6 +798,10 @@ def build():
                          "снаряд не устанавливайте.", "warn"))
     story.append(Spacer(1, 5 * mm))
 
+    story += photo(os.path.join(IMG, "check-red.jpg"), 52, 7,
+                   "Проверка без заряда: при нажатии кнопки выстрела загорается красный "
+                   "светодиод — плата получила сигнал (патрон при этом не установлен)")
+    story.append(Spacer(1, 4 * mm))
     story.append(StepBar("3.1", "Подключите питание"))
     story.append(Spacer(1, 1 * mm))
     story.append(P("Подайте питание на дрон. На плате инициации должен загореться <b>зелёный</b> "
@@ -775,16 +838,19 @@ def build():
     story.append(Spacer(1, 6 * mm))
     story.append(callout("После успешной проверки питание снимается. Патрон вставляется "
                          "только при установленном снаряде — перед применением, а не на столе.", "ok"))
-    story.append(PageBreak())
+    story.append(Spacer(1, 11 * mm))
 
     # ---------------- 4
+    story.append(CondPageBreak(78 * mm))
     story.append(SectionHead("4", "Индикация и порядок установки патрона",
                              "Что означают светодиоды платы инициации"))
     story.append(Spacer(1, 3 * mm))
     story.append(P("Светодиоды платы инициации показывают, что происходит на каждом шаге: "
                    "есть ли напряжение, исправен ли патрон, пришёл ли сигнал выстрела.", st_body))
     story.append(Spacer(1, 5 * mm))
-    story.append(dgm_leds())
+    story += photo(os.path.join(IMG, "leds.jpg"), 152, 8,
+                   "Индикация платы инициации: зелёный — подано напряжение, жёлтый — патрон "
+                   "исправен, красный — пришёл сигнал выстрела")
     story.append(Spacer(1, 4 * mm))
     story.append(data_table(
         ["Цвет", "Что означает", "Что делать"],
@@ -825,9 +891,10 @@ def build():
         ("LINEBELOW", (0, 0), (-1, -2), 0.5, LINE),
     ]))
     story.append(t)
-    story.append(PageBreak())
+    story.append(Spacer(1, 11 * mm))
 
     # ---------------- 5
+    story.append(CondPageBreak(78 * mm))
     story.append(SectionHead("5", "Сборка и установка снаряда",
                              "Основа + сменный картридж, затем монтаж на пусковое устройство"))
     story.append(Spacer(1, 3 * mm))
@@ -854,11 +921,11 @@ def build():
         story.append(Spacer(1, 1 * mm))
         story.append(P(text, st_body))
         story.append(Spacer(1, 3.5 * mm))
-    story.append(Spacer(1, 1 * mm))
-    story.append(dgm_paket())
-    story.append(Spacer(1, 1.5 * mm))
-    story.append(P("Последовательность: основа + картридж = снаряд, затем монтаж на пусковое устройство", st_cap))
-    story.append(PageBreak())
+    story += photo_pair([(os.path.join(IMG, "cartridge-ring.jpg"), 52),
+                         (os.path.join(IMG, "patron.jpg"), 52)], 52, 9,
+                        "Слева — транспортировочное кольцо (1) на картридже, его снимают перед "
+                        "установкой; справа — снаряд с газогенератором")
+    story.append(Spacer(1, 11 * mm))
     story.append(callout("Стяжка крепит снаряд на пусковом устройстве и одновременно "
                          "страхует картридж. Не используйте вместо неё изоленту или резинки: "
                          "при выстреле снаряд должен уходить свободно, а картридж — оставаться "
@@ -886,7 +953,11 @@ def build():
                    "FPV-рамой <b>Mark 4</b>; для других рам может потребоваться дополнительное "
                    "сверление отверстий. После монтажа проверьте, что провода платы инициации "
                    "не попадают под винты и не задевают пропеллеры.", st_body))
-    story.append(Spacer(1, 7 * mm))
+    story.append(Spacer(1, 5 * mm))
+    story += photo(os.path.join(IMG, "device-mount.jpg"), 140, 10,
+                   "Пусковое устройство с кабелем и разъёмом платы инициации — так оно "
+                   "ставится на раму дрона")
+    story.append(Spacer(1, 5 * mm))
     story.append(P("Частые ошибки при сборке", st_h2))
     story.append(Spacer(1, 1.5 * mm))
     story.append(data_table(
@@ -900,9 +971,10 @@ def build():
          ["Сетка уложена с перехлёстами", "Сеть не раскрывается в полёте",
           "Укладывать сетку ровно, без узлов и перекрутов"]],
         widths=[CW * 0.34, CW * 0.32, CW * 0.34]))
-    story.append(PageBreak())
+    story.append(Spacer(1, 11 * mm))
 
     # ---------------- 6
+    story.append(CondPageBreak(78 * mm))
     story.append(SectionHead("6", "Характеристики и особенности",
                              "Технические параметры и комплект поставки"))
     story.append(Spacer(1, 3 * mm))
@@ -930,7 +1002,7 @@ def build():
          ["Газогенератор для смены картриджа", "3 шт."],
          ["Стяжка для крепления картриджа", "3 шт."]],
         widths=[CW - 30 * mm, 30 * mm], align_center_cols=(1,)))
-    story.append(PageBreak())
+    story.append(Spacer(1, 11 * mm))
     story.append(P("Особенности устройства", st_h2))
     story.append(Spacer(1, 1.5 * mm))
     feats = [
@@ -989,9 +1061,10 @@ def build():
                        S("q", fontName="MT-B", fontSize=9.4, leading=12.6, textColor=INK,
                          spaceBefore=4, spaceAfter=2)))
         story.append(P(a, st_body))
-    story.append(PageBreak())
+    story.append(Spacer(1, 11 * mm))
 
     # ---------------- 7
+    story.append(PageBreak())
     story.append(SectionHead("7", "Памятка перед вылетом", "Одна страница — распечатать и положить в кейс"))
     story.append(Spacer(1, 4 * mm))
     story.append(P("Проверка перед каждым применением", st_h2))
@@ -1005,20 +1078,19 @@ def build():
         "Красный светодиод не горит, снаряд закреплён стяжкой.",
         "Пусковое устройство не направлено на людей; дистанция применения 4–6 м.",
     ]))
-    story.append(Spacer(1, 6 * mm))
-    story.append(P("Если что-то не так", st_h2))
-    story.append(Spacer(1, 2 * mm))
-    story.append(data_table(
-        ["Симптом", "Вероятная причина", "Что сделать"],
-        [["Не горит зелёный", "Нет питания на плате", "Проверить +5 В и минус, пайку проводов"],
-         ["Нет красного по кнопке", "Пин или режим настроен неверно",
-          "Повторить раздел 2: resource PINIO 1, pinio_box = 40"],
-         ["Красный горит постоянно", "USER1 активен / инверсия режима",
-          "Проверить диапазон AUX и pinio_config"],
-         ["Нет жёлтого после установки патрона", "Плохой контакт патрона",
-          "Переустановить патрон до упора, проверить контакты"]],
-        widths=[CW * 0.28, CW * 0.36, CW * 0.36]))
-    story.append(Spacer(1, 8 * mm))
+    story.append(Spacer(1, 7 * mm))
+    story.append(KeepTogether([P("Если что-то не так", st_h2), Spacer(1, 2 * mm),
+        data_table(["Симптом", "Вероятная причина", "Что сделать"],
+                   [["Не горит зелёный", "Нет питания на плате",
+                     "Проверить +5 В и минус, пайку проводов"],
+                    ["Нет красного по кнопке", "Пин или режим настроены неверно",
+                     "Повторить раздел 2: resource PINIO 1, pinio_box = 40"],
+                    ["Красный горит постоянно", "USER1 активен или инверсия режима",
+                     "Проверить диапазон AUX и pinio_config"],
+                    ["Нет жёлтого после установки патрона", "Плохой контакт патрона",
+                     "Переустановить патрон до упора, проверить контакты"]],
+                   widths=[CW * 0.30, CW * 0.30, CW * 0.40])]))
+    story.append(Spacer(1, 7 * mm))
     story.append(P("Отметка о проверке", st_h2))
     story.append(Spacer(1, 2 * mm))
     log = [[P('<font name="MT" size="8" color="#6C7379">Дата</font>', st_td),
